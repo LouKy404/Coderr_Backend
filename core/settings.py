@@ -51,6 +51,12 @@ INSTALLED_APPS = [
     'corsheaders',
 
     # Local apps
+    'auth_app',
+    'profile_app',
+    'offers_app',
+    'orders_app',
+    'reviews_app',
+    'base_info_app',
 ]
 
 MIDDLEWARE = [
@@ -103,7 +109,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-LANGUAGE_CODE = 'de-de'
+LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'Europe/Berlin'
 
