@@ -1,0 +1,51 @@
+"""Serializers for orders."""
+from django.shortcuts import get_object_or_404
+from rest_framework import serializers
+
+from offers_app.models import OfferDetail
+from orders_app.models import Order
+
+ORDER_FIELDS = [
+    'id', 'customer_user', 'business_user', 'title', 'revisions',
+    'delivery_time_in_days', 'price', 'features', 'offer_type', 'status',
+    'created_at', 'updated_at',
+]
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    """Show an order; only the status can be changed."""
+
+    class Meta:
+        model = Order
+        fields = ORDER_FIELDS
+        read_only_fields = [
+            field for field in ORDER_FIELDS if field != 'status'
+        ]
+
+
+class OrderCreateSerializer(serializers.ModelSerializer):
+    """Create an order from an offer package (offer_detail_id)."""
+
+    offer_detail_id = serializers.IntegerField(write_only=True)
+
+    class Meta:
+        model = Order
+        fields = ORDER_FIELDS + ['offer_detail_id']
+        read_only_fields = ORDER_FIELDS
+
+    def create(self, validated_data):
+        """Copy the data of the ordered package into a new order."""
+        detail = get_object_or_404(
+            OfferDetail.objects.select_related('offer'),
+            pk=validated_data['offer_detail_id'],
+        )
+        return Order.objects.create(
+            customer_user=validated_data['customer_user'],
+            business_user=detail.offer.user,
+            title=detail.title,
+            revisions=detail.revisions,
+            delivery_time_in_days=detail.delivery_time_in_days,
+            price=detail.price,
+            features=detail.features,
+            offer_type=detail.offer_type,
+        )
