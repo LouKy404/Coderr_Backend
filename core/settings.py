@@ -17,7 +17,8 @@ load_dotenv(BASE_DIR / '.env')
 
 def env_bool(name, default=False):
     """Read a boolean value from the environment."""
-    return os.getenv(name, str(default)).strip().lower() in ('true', '1', 'yes')
+    value = os.getenv(name, str(default)).strip().lower()
+    return value in ('true', '1', 'yes')
 
 
 def env_list(name, default=''):
@@ -29,7 +30,10 @@ def env_list(name, default=''):
 # Security
 SECRET_KEY = os.getenv('SECRET_KEY')
 if not SECRET_KEY:
-    raise RuntimeError('SECRET_KEY is missing. Please create a .env file based on .env.example.')
+    raise RuntimeError(
+        'SECRET_KEY is missing. '
+        'Please create a .env file based on .env.example.'
+    )
 
 DEBUG = env_bool('DEBUG', False)
 
@@ -101,11 +105,12 @@ DATABASES = {
 
 
 # Password validation
+PASSWORD_VALIDATION_PATH = 'django.contrib.auth.password_validation'
 AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+    {'NAME': f'{PASSWORD_VALIDATION_PATH}.UserAttributeSimilarityValidator'},
+    {'NAME': f'{PASSWORD_VALIDATION_PATH}.MinimumLengthValidator'},
+    {'NAME': f'{PASSWORD_VALIDATION_PATH}.CommonPasswordValidator'},
+    {'NAME': f'{PASSWORD_VALIDATION_PATH}.NumericPasswordValidator'},
 ]
 
 
@@ -142,7 +147,10 @@ REST_FRAMEWORK = {
 
 
 # CORS (frontend runs on a different origin, e.g. Live Server)
-CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', 'http://127.0.0.1:5500,http://localhost:5500')
+CORS_ALLOWED_ORIGINS = env_list(
+    'CORS_ALLOWED_ORIGINS',
+    'http://127.0.0.1:5500,http://localhost:5500',
+)
 
 
 # Email (console backend for local development)

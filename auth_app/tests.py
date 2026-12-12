@@ -106,4 +106,3 @@ class LoginTests(APITestCase):
         data = {'username': 'nobody', 'password': 'secret123'}
         response = self.client.post(self.url, data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-
