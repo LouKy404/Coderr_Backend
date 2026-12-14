@@ -10,6 +10,10 @@ ORDER_FIELDS = [
     'delivery_time_in_days', 'price', 'features', 'offer_type', 'status',
     'created_at', 'updated_at',
 ]
+COPIED_DETAIL_FIELDS = [
+    'title', 'revisions', 'delivery_time_in_days', 'price', 'features',
+    'offer_type',
+]
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -47,13 +51,11 @@ class OrderCreateSerializer(serializers.ModelSerializer):
             OfferDetail.objects.select_related('offer'),
             pk=validated_data['offer_detail_id'],
         )
+        copied_data = {
+            field: getattr(detail, field) for field in COPIED_DETAIL_FIELDS
+        }
         return Order.objects.create(
             customer_user=validated_data['customer_user'],
             business_user=detail.offer.user,
-            title=detail.title,
-            revisions=detail.revisions,
-            delivery_time_in_days=detail.delivery_time_in_days,
-            price=detail.price,
-            features=detail.features,
-            offer_type=detail.offer_type,
+            **copied_data,
         )

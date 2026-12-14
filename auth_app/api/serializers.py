@@ -19,7 +19,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         model = User
         fields = ['username', 'email', 'password', 'repeated_password', 'type']
         extra_kwargs = {
-            'password': {'write_only': True}, 
+            'password': {'write_only': True},
             'email': {'required': True, 'allow_blank': False},
         }
 
