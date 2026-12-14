@@ -165,6 +165,13 @@ class OrderUpdateTests(APITestCase):
         response = self.client.patch(self.url, data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_other_fields_than_status_return_400(self):
+        """Sending fields other than status is not allowed."""
+        self.client.force_authenticate(user=self.business)
+        data = {'status': 'completed', 'price': 1}
+        response = self.client.patch(self.url, data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_unknown_order_returns_404(self):
         """Updating an order that does not exist returns 404."""
         self.client.force_authenticate(user=self.business)
@@ -172,32 +179,14 @@ class OrderUpdateTests(APITestCase):
         response = self.client.patch(url, {'status': 'completed'})
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-
-class OrderDeleteTests(APITestCase):
-    """Tests for DELETE /api/orders/<id>/."""
-
-    def setUp(self):
-        """Create an order and an admin user."""
-        self.business = create_user('kevin', 'business')
-        customer = create_user('andrey', 'customer')
-        self.order = create_order(customer, self.business)
-        self.admin = User.objects.create_superuser(
-            username='admin', email='admin@test.de', password='pass1234'
-        )
-        self.url = reverse('order-detail', kwargs={'pk': self.order.pk})
-
-    def test_admin_can_delete_order(self):
-        """Admins (staff users) may delete orders."""
-        self.client.force_authenticate(user=self.admin)
-        response = self.client.delete(self.url)
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(Order.objects.exists())
-
-    def test_business_user_cannot_delete_order(self):
-        """Even the business user of the order may not delete it."""
+    def test_delete_is_not_allowed(self):
+        """Orders cannot be deleted (not part of the API docs)."""
         self.client.force_authenticate(user=self.business)
         response = self.client.delete(self.url)
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(
+            response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED
+        )
+        self.assertTrue(Order.objects.exists())
 
 
 class OrderCountTests(APITestCase):

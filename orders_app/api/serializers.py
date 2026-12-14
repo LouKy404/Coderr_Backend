@@ -22,6 +22,14 @@ class OrderSerializer(serializers.ModelSerializer):
             field for field in ORDER_FIELDS if field != 'status'
         ]
 
+    def validate(self, attrs):
+        """Only the status may be sent when updating an order."""
+        if set(self.initial_data) != {'status'}:
+            raise serializers.ValidationError(
+                'Only the field status can be updated.'
+            )
+        return attrs
+
 
 class OrderCreateSerializer(serializers.ModelSerializer):
     """Create an order from an offer package (offer_detail_id)."""

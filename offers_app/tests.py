@@ -130,7 +130,7 @@ class OfferListTests(APITestCase):
         """Every offer shows min_price, min_delivery_time and creator."""
         response = self.client.get(self.url, {'creator_id': self.other.id})
         offer = response.data['results'][0]
-        self.assertEqual(offer['min_price'], '100.00')
+        self.assertEqual(offer['min_price'], 100)
         self.assertEqual(offer['min_delivery_time'], 20)
         self.assertEqual(offer['user_details']['username'], 'lisa')
 
@@ -187,7 +187,7 @@ class OfferRetrieveTests(APITestCase):
         self.client.force_authenticate(user=self.customer)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['min_price'], '100.00')
+        self.assertEqual(response.data['min_price'], 100)
         self.assertNotIn('user_details', response.data)
 
     def test_get_offer_without_token_returns_401(self):

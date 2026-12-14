@@ -5,14 +5,14 @@ from .views import (
     CompletedOrderCountView,
     OrderCountView,
     OrderListCreateView,
-    OrderUpdateDestroyView,
+    OrderUpdateView,
 )
 
 urlpatterns = [
     path('orders/', OrderListCreateView.as_view(), name='order-list'),
     path(
         'orders/<int:pk>/',
-        OrderUpdateDestroyView.as_view(),
+        OrderUpdateView.as_view(),
         name='order-detail',
     ),
     path(

@@ -18,11 +18,9 @@ class IsCustomerUserOrReadOnly(BasePermission):
         )
 
 
-class IsOrderBusinessUserOrAdmin(BasePermission):
-    """The business user of an order may update it, only admins delete."""
+class IsOrderBusinessUser(BasePermission):
+    """Only the business user of an order may change its status."""
 
     def has_object_permission(self, request, view, obj):
-        """Allow DELETE for staff, PATCH for the business user."""
-        if request.method == 'DELETE':
-            return request.user.is_staff
+        """Allow access only for the business user of this order."""
         return obj.business_user == request.user

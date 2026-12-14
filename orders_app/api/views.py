@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from orders_app.models import Order
 from profile_app.models import UserProfile
 
-from .permissions import IsCustomerUserOrReadOnly, IsOrderBusinessUserOrAdmin
+from .permissions import IsCustomerUserOrReadOnly, IsOrderBusinessUser
 from .serializers import OrderCreateSerializer, OrderSerializer
 
 
@@ -47,13 +47,13 @@ class OrderListCreateView(generics.ListCreateAPIView):
         serializer.save(customer_user=self.request.user)
 
 
-class OrderUpdateDestroyView(generics.UpdateAPIView, generics.DestroyAPIView):
-    """Let the business user change the status, let admins delete."""
+class OrderUpdateView(generics.UpdateAPIView):
+    """Let the business user of an order change its status (PATCH)."""
 
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
-    permission_classes = [IsAuthenticated, IsOrderBusinessUserOrAdmin]
-    http_method_names = ['patch', 'delete']
+    permission_classes = [IsAuthenticated, IsOrderBusinessUser]
+    http_method_names = ['patch']
 
 
 class OrderCountView(APIView):
