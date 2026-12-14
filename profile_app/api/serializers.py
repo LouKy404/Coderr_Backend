@@ -64,7 +64,12 @@ class BusinessProfileListSerializer(serializers.ModelSerializer):
 class CustomerProfileListSerializer(BusinessProfileListSerializer):
     """Profile representation for the list of customer users."""
 
+    uploaded_at = serializers.DateTimeField(
+        source='created_at', read_only=True
+    )
+
     class Meta(BusinessProfileListSerializer.Meta):
         fields = [
-            'user', 'username', 'first_name', 'last_name', 'file', 'type',
+            'user', 'username', 'first_name', 'last_name', 'file',
+            'uploaded_at', 'type',
         ]

@@ -172,6 +172,12 @@ class ProfileListTests(APITestCase):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['username'], 'andrey')
 
+    def test_customer_list_has_uploaded_at(self):
+        """The customer list shows uploaded_at like in the docs."""
+        self.client.force_authenticate(user=self.business)
+        response = self.client.get(reverse('customer-profile-list'))
+        self.assertIn('uploaded_at', response.data[0])
+
     def test_lists_without_token_return_401(self):
         """Anonymous users cannot see the profile lists."""
         for name in ['business-profile-list', 'customer-profile-list']:
