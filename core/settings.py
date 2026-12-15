@@ -1,8 +1,8 @@
 """
 Django settings for the Coderr backend.
 
-Sensitive and environment-specific values are loaded from the .env file
-in the project root (see .env.example).
+Environment-specific values are loaded from the .env file in the
+project root (see .env.example).
 """
 
 import os
@@ -28,12 +28,11 @@ def env_list(name, default=''):
 
 
 # Security
-SECRET_KEY = os.getenv('SECRET_KEY')
-if not SECRET_KEY:
-    raise RuntimeError(
-        'SECRET_KEY is missing. '
-        'Please create a .env file based on .env.example.'
-    )
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = (
+    'django-insecure-'
+    '^bq^h$bi3qqo&^x3gqknpvt=dfao@+tnbqhaagq9hf!vjro)6h'
+)
 
 DEBUG = env_bool('DEBUG', False)
 
@@ -117,7 +116,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'Europe/Berlin'
+TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
@@ -144,6 +143,7 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
     'COERCE_DECIMAL_TO_STRING': False,
+    'DATETIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ',
 }
 
 

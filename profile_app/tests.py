@@ -1,6 +1,7 @@
 """Tests for the profile API."""
 import shutil
 import tempfile
+from datetime import datetime, timezone
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -12,6 +13,10 @@ from rest_framework.test import APITestCase
 from profile_app.models import UserProfile
 
 TEST_MEDIA_ROOT = tempfile.mkdtemp()
+FIXED_CREATED_AT = datetime(
+    2023, 1, 1, 12, 0, 0, 123456, tzinfo=timezone.utc
+)
+EXPECTED_DATE = '2023-01-01T12:00:00Z'
 
 
 def create_user(username, profile_type):
@@ -45,6 +50,13 @@ class ProfileRetrieveTests(APITestCase):
         self.client.force_authenticate(user=self.visitor)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_created_at_uses_utc_format(self):
+        """created_at is returned in UTC"""
+        UserProfile.objects.update(created_at=FIXED_CREATED_AT)
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.get(self.url)
+        self.assertEqual(response.data['created_at'], EXPECTED_DATE)
 
     def test_get_without_token_returns_401(self):
         """Anonymous users cannot see profiles."""
@@ -172,11 +184,12 @@ class ProfileListTests(APITestCase):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['username'], 'andrey')
 
-    def test_customer_list_has_uploaded_at(self):
-        """The customer list shows uploaded_at like in the docs."""
+    def test_customer_list_has_uploaded_at_in_utc_format(self):
+        """uploaded_at is returned in UTC"""
+        UserProfile.objects.update(created_at=FIXED_CREATED_AT)
         self.client.force_authenticate(user=self.business)
         response = self.client.get(reverse('customer-profile-list'))
-        self.assertIn('uploaded_at', response.data[0])
+        self.assertEqual(response.data[0]['uploaded_at'], EXPECTED_DATE)
 
     def test_lists_without_token_return_401(self):
         """Anonymous users cannot see the profile lists."""

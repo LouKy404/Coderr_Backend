@@ -55,21 +55,14 @@ Copy the example file:
 cp .env.example .env
 ```
 
-Generate a secret key and paste it as `SECRET_KEY` into `.env`:
-
-```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
-
 | Variable | Description | Example |
 |---|---|---|
-| `SECRET_KEY` | Django secret key (required) | random string |
 | `DEBUG` | Debug mode, also serves uploaded files | `True` |
 | `ALLOWED_HOSTS` | Comma-separated host names | `localhost,127.0.0.1` |
 | `DB_NAME` | File name of the SQLite database | `db.sqlite3` |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated frontend URLs | `http://127.0.0.1:5500,http://localhost:5500` |
 
-The `.env` file contains secrets and is excluded from Git.
+The `.env` file is excluded from Git.
 
 ### 5. Create the database
 
